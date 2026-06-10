@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>गुरुकृपा फेब्रिकेशन | Sliding Windows & Glass Works – Dahisar, Mumbai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* =============================================
+   RESET & BASE
+============================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:'Inter',sans-serif;
+  background:#F0F8FF;
+  color:#111827;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+img{max-width:100%;display:block}
+a{text-decoration:none}
+ul{list-style:none}
+button{cursor:pointer;font-family:inherit}
+
+/* =============================================
+   CSS VARIABLES
+============================================= */
+:root{
+  --sky:#00AAEE;
+  --sky-d:#0088CC;
+  --sky-dd:#005F99;
+  --red:#CC0000;
+  --red-b:#EE1111;
+  --yellow:#FFD700;
+  --yellow-d:#CCA800;
+  --navy:#001A40;
+  --navy-l:#002A60;
+  --white:#FFFFFF;
+  --gray:#6B7280;
+  --light:#F0F8FF;
+
+  --r3:3px;
+  --r6:6px;
+  --r8:8px;
+
+  --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+  --shadow-md:0 4px 20px rgba(0,0,0,.12);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.18);
+}
+
+/* =============================================
+   TYPOGRAPHY HELPERS
+============================================= */
+.font-hi{font-family:'Tiro Devanagari Hindi',serif}
+.font-os{font-family:'Oswald',sans-serif}
+
+/* =============================================
+   SVG ICON SYSTEM – all icons inline, no emoji
+============================================= */
+.icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.icon svg{display:block}
+
+/* =============================================
+   YELLOW ACCENT DIVIDER
+============================================= */
+.ydiv{
+  height:5px;
+  background:linear-gradient(90deg,var(--yellow-d),var(--yellow) 50%,var(--yellow-d));
+}
+
+/* =============================================
+   TOPBAR
+============================================= */
+#topbar{
+  background:var(--navy);
+  padding:8px 16px;
+  text-align:center;
+}
+#topbar .tb-inner{
+  max-width:1100px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px 16px;
+}
+#topbar .tb-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-family:'Oswald',sans-serif;
+  font-size:13px;
+  color:rgba(255,255,255,.7);
+  white-space:nowrap;
+}
+#topbar .tb-item a{
+  color:var(--yellow);
+  font-weight:600;
+  letter-spacing:.3px;
+}
+#topbar .tb-sep{
+  color:rgba(255,255,255,.25);
+  font-size:11px;
+}
+
+/* =============================================
+   NAV
+============================================= */
+#nav{
+  background:var(--sky);
+  position:sticky;
+  top:0;
+  z-index:500;
+  box-shadow:0 2px 12px rgba(0,0,0,.22);
+}
+#nav .nav-inner{
+  max-width:1100px;
+  margin:0 auto;
+  height:64px;
+  padding:0 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.nav-brand{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  flex-shrink:0;
+  min-width:0;
+}
+.nav-brand .b-hi{
+  font-family:'Tiro Devanagari Hindi',serif;
+  font-size:20px;
+  color:var(--white);
+  text-shadow:1px 1px 4px rgba(0,0,0,.35);
+  line-height:1.2;
+  white-space:nowrap;
+}
+.nav-brand .b-en{
+  font-family:'Oswald',sans-serif;
+  font-size:9.5px;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+  color:var(--yellow);
+  line-height:1;
+  white-space:nowrap;
+}
+/* desktop links */
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.nav-links a{
+  font-family:'Oswald',sans-serif;
+  font-size:13.5px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--white);
+  padding:8px 11px;
+  border-radius:var(--r3);
+  transition:background .18s,color .18s;
+  white-space:nowrap;
+}
+.nav-links a:hover{background:var(--yellow);color:var(--navy)}
+.nav-links .nl-cta{background:var(--red);color:var(--white)!important;padding:8px 16px}
+.nav-links .nl-cta:hover{background:var(--red-b)!important}
+
+/* hamburger */
+#nav-tog{
+  display:none;
+  background:none;
+  border:none;
+  padding:6px;
+  flex-shrink:0;
+}
+#nav-tog span{
+  display:block;
+  width:22px;height:2px;
+  background:var(--white);
+  border-radius:2px;
+  margin:5px 0;
+  transition:transform .25s,opacity .25s;
+}
+#nav-tog.is-open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+#nav-tog.is-open span:nth-child(2){opacity:0}
+#nav-tog.is-open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* mobile drawer */
+#mob-menu{
+  background:var(--sky-d);
+  overflow:hidden;
+  max-height:0;
+  transition:max-height .3s ease;
+}
+#mob-menu.is-open{max-height:360px}
+#mob-menu a{
+  display:block;
+  font-family:'Oswald',sans-serif;
+  font-size:15px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--white);
+  padding:15px 24px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  transition:background .18s;
+}
+#mob-menu a:last-child{border-bottom:none}
+#mob-menu a:hover{background:rgba(255,255,255,.1)}
+#mob-menu .mm-cta{
+  background:var(--red);
+  margin:10px 16px 12px;
+  text-align:center;
+  border-radius:var(--r3);
+  border:none;
+}
+
+/* =============================================
+   HERO
+============================================= */
+#hero{
+  background:linear-gradient(145deg,var(--sky) 0%,var(--sky-d) 50%,var(--sky-dd) 100%);
+  padding:72px 24px 64px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+#hero::before{
+  content:'';
+  position:absolute;top:-80px;right:-100px;
+  width:420px;height:420px;
+  background:rgba(255,255,255,.05);
+  border-radius:50%;pointer-events:none;
+}
+#hero::after{
+  content:'';
+  position:absolute;bottom:-90px;left:-80px;
+  width:340px;height:340px;
+  background:rgba(0,0,0,.05);
+  border-radius:50%;pointer-events:none;
+}
+.h-om{
+  font-family:'Tiro Devanagari Hindi',serif;
+  font-size:24px;
+  color:var(--yellow);
+  letter-spacing:8px;
+  margin-bottom:10px;
+  text-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.h-title{
+  font-family:'Tiro Devanagari Hindi',serif;
+  font-size:clamp(30px,8vw,72px);
+  color:var(--red-b);
+  text-shadow:2px 2px 0 #800000,0 4px 18px rgba(0,0,0,.4);
+  line-height:1.1;
+  margin-bottom:10px;
+}
+.h-sub{
+  font-family:'Oswald',sans-serif;
+  font-size:clamp(13px,2.8vw,21px);
+  font-weight:700;
+  color:var(--white);
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  margin-bottom:22px;
+}
+.h-desc{
+  max-width:640px;
+  margin:0 auto 34px;
+  font-size:clamp(13.5px,1.6vw,15.5px);
+  color:rgba(255,255,255,.88);
+  line-height:1.8;
+}
+.h-btns{
+  display:flex;
+  gap:14px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+/* =============================================
+   BUTTONS
+============================================= */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-family:'Oswald',sans-serif;
+  font-size:15px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  padding:13px 28px;
+  border:none;
+  border-radius:var(--r3);
+  transition:background .18s,transform .15s,box-shadow .18s;
+  white-space:nowrap;
+}
+.btn-red{
+  background:var(--red);
+  color:var(--white);
+  box-shadow:0 4px 14px rgba(0,0,0,.28);
+}
+.btn-red:hover{background:var(--red-b);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-outline{
+  background:transparent;
+  color:var(--white);
+  border:2px solid var(--yellow);
+}
+.btn-outline:hover{background:var(--yellow);color:var(--navy)}
+
+/* =============================================
+   CONTACT STRIP (under hero)
+============================================= */
+#cstrip{
+  background:var(--navy);
+  padding:16px 20px;
+}
+#cstrip .cs-inner{
+  max-width:1100px;
+  margin:0 auto;
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:0;
+}
+.cs-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 28px;
+  border-right:1px solid rgba(255,255,255,.1);
+  flex:1;
+  min-width:180px;
+}
+.cs-item:last-child{border-right:none}
+.cs-icon-wrap{
+  width:40px;height:40px;
+  background:var(--yellow);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.cs-text .cs-lbl{
+  font-family:'Oswald',sans-serif;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  color:rgba(255,255,255,.5);
+  line-height:1;
+  margin-bottom:3px;
+}
+.cs-text .cs-val{
+  font-family:'Oswald',sans-serif;
+  font-size:15.5px;
+  font-weight:700;
+  color:var(--yellow);
+  line-height:1.2;
+}
+.cs-text .cs-val a{color:var(--yellow)}
+
+/* =============================================
+   SECTION SHELL
+============================================= */
+.sec{padding:68px 24px}
+.sec-inner{max-width:1100px;margin:0 auto}
+.sec-eye{
+  font-family:'Oswald',sans-serif;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--sky-d);
+  margin-bottom:6px;
+}
+.sec-title{
+  font-family:'Oswald',sans-serif;
+  font-size:clamp(22px,3.8vw,36px);
+  font-weight:700;
+  color:var(--navy);
+  line-height:1.2;
+  margin-bottom:12px;
+}
+.sec-title .t-red{color:var(--red)}
+.sec-title .t-yellow{color:var(--yellow)}
+.sec-lead{
+  font-size:15px;
+  color:var(--gray);
+  line-height:1.82;
+  max-width:620px;
+}
+.title-bar{
+  width:50px;height:4px;
+  background:var(--yellow);
+  margin:12px 0 28px;
+  border-radius:2px;
+}
+
+/* =============================================
+   ABOUT
+============================================= */
+.about-wrap{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:52px;
+  align-items:center;
+}
+.about-text .sec-lead+.sec-lead{margin-top:12px}
+.about-bullets{
+  margin-top:22px;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.about-bullets li{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  font-size:14.5px;
+  color:#374151;
+  line-height:1.65;
+}
+.bull-dot{
+  width:8px;height:8px;
+  background:var(--red);
+  border-radius:50%;
+  flex-shrink:0;
+  margin-top:7px;
+}
+/* image mosaic */
+.about-mosaic{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:auto auto;
+  gap:10px;
+}
+.mos-box{
+  border-radius:var(--r6);
+  overflow:hidden;
+  background:linear-gradient(135deg,var(--sky) 0%,var(--sky-dd) 100%);
+  display:flex;align-items:center;justify-content:center;
+  min-height:130px;
+}
+.mos-box.tall{grid-row:span 2;min-height:280px}
+.mos-inner{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:20px;
+  color:rgba(255,255,255,.85);
+}
+.mos-inner span{
+  font-family:'Oswald',sans-serif;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.7);
+}
+
+/* =============================================
+   SERVICES
+============================================= */
+.sec-sky{background:var(--sky)}
+.sec-sky .sec-eye{color:var(--yellow)}
+.sec-sky .sec-title{color:var(--white)}
+.sec-sky .title-bar{background:rgba(255,255,255,.5)}
+
+.srv-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+.srv-card{
+  background:var(--white);
+  border-radius:var(--r6);
+  padding:26px 22px;
+  border-top:4px solid var(--yellow);
+  box-shadow:var(--shadow-sm);
+  transition:transform .2s,box-shadow .2s;
+}
+.srv-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.srv-icon-wrap{
+  width:52px;height:52px;
+  background:linear-gradient(135deg,var(--sky),var(--sky-d));
+  border-radius:var(--r8);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:14px;
+  flex-shrink:0;
+}
+.srv-name{
+  font-family:'Oswald',sans-serif;
+  font-size:17.5px;
+  font-weight:700;
+  color:var(--navy);
+  margin-bottom:7px;
+}
+.srv-desc{font-size:13.5px;color:var(--gray);line-height:1.65}
+
+/* =============================================
+   AK ENTERPRISE
+============================================= */
+.sec-ak{
+  background:linear-gradient(120deg,var(--navy) 0%,var(--navy-l) 100%);
+  padding:60px 24px;
+}
+.ak-wrap{
+  max-width:1100px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1.15fr 0.85fr;
+  gap:48px;
+  align-items:start;
+}
+.ak-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--yellow);
+  color:var(--navy);
+  font-family:'Oswald',sans-serif;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:2.5px;
+  text-transform:uppercase;
+  padding:4px 12px;
+  border-radius:2px;
+  margin-bottom:14px;
+}
+.ak-title{
+  font-family:'Oswald',sans-serif;
+  font-size:clamp(26px,4vw,44px);
+  font-weight:700;
+  color:var(--red-b);
+  line-height:1.08;
+  margin-bottom:4px;
+}
+.ak-sub{
+  font-family:'Oswald',sans-serif;
+  font-size:16px;
+  font-weight:600;
+  color:var(--white);
+  letter-spacing:2.5px;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+.ak-gstn{
+  font-family:'Oswald',sans-serif;
+  font-size:11px;
+  color:rgba(255,255,255,.4);
+  letter-spacing:1px;
+  margin-bottom:18px;
+}
+.ak-intro{
+  font-size:13.5px;
+  color:rgba(255,255,255,.65);
+  line-height:1.75;
+  margin-bottom:18px;
+}
+.ak-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.ak-tags li{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,215,0,.3);
+  color:var(--white);
+  font-family:'Oswald',sans-serif;
+  font-size:12.5px;
+  letter-spacing:.4px;
+  padding:5px 13px;
+  border-radius:var(--r3);
+}
+.ak-right{display:flex;flex-direction:column;gap:0}
+.ak-call-label{
+  font-family:'Oswald',sans-serif;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  color:rgba(255,255,255,.4);
+  margin-bottom:6px;
+}
+.ak-phone{
+  font-family:'Oswald',sans-serif;
+  font-size:clamp(22px,3.5vw,32px);
+  font-weight:700;
+  color:var(--yellow);
+  display:block;
+  margin-bottom:8px;
+  line-height:1.1;
+}
+.ak-addr{
+  font-size:13px;
+  color:rgba(255,255,255,.5);
+  line-height:1.8;
+  margin-bottom:26px;
+  margin-top:6px;
+}
+
+/* =============================================
+   WHY US
+============================================= */
+.why-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+  margin-top:32px;
+}
+.why-card{
+  background:var(--white);
+  border-radius:var(--r6);
+  padding:28px 16px;
+  text-align:center;
+  border-bottom:4px solid var(--sky);
+  box-shadow:var(--shadow-sm);
+  transition:transform .18s;
+}
+.why-card:hover{transform:translateY(-3px)}
+.why-num{
+  font-family:'Oswald',sans-serif;
+  font-size:40px;
+  font-weight:700;
+  color:var(--sky-d);
+  line-height:1;
+  margin-bottom:8px;
+}
+.why-lbl{
+  font-family:'Oswald',sans-serif;
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--navy);
+}
+
+/* =============================================
+   CONTACT
+============================================= */
+.sec-contact{background:var(--sky-dd)}
+.sec-contact .sec-eye{color:var(--yellow)}
+.sec-contact .sec-title{color:var(--white)}
+.sec-contact .title-bar{background:var(--red)}
+
+.con-wrap{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:42px;
+  margin-top:8px;
+}
+.con-list{
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+.con-item{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+}
+.con-icon-wrap{
+  width:44px;height:44px;
+  background:var(--yellow);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.con-lbl{
+  font-family:'Oswald',sans-serif;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:2px;
+  color:rgba(255,255,255,.45);
+  margin-bottom:3px;
+}
+.con-val{
+  font-family:'Oswald',sans-serif;
+  font-size:16px;
+  font-weight:600;
+  color:var(--white);
+  line-height:1.55;
+}
+.con-val a{color:var(--yellow)}
+
+/* form */
+.con-form{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:var(--r8);
+  padding:28px 24px;
+}
+.form-head{
+  font-family:'Oswald',sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--yellow);
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:20px;
+}
+.f-row{margin-bottom:14px}
+.f-row label{
+  display:block;
+  font-family:'Oswald',sans-serif;
+  font-size:10.5px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.55);
+  margin-bottom:5px;
+}
+.f-row input,
+.f-row select,
+.f-row textarea{
+  width:100%;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:var(--r3);
+  padding:11px 13px;
+  color:var(--white);
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  outline:none;
+  -webkit-appearance:none;
+  appearance:none;
+  transition:border-color .18s,background .18s;
+}
+.f-row input::placeholder,
+.f-row textarea::placeholder{color:rgba(255,255,255,.28)}
+.f-row input:focus,
+.f-row select:focus,
+.f-row textarea:focus{
+  border-color:var(--yellow);
+  background:rgba(255,255,255,.13);
+}
+.f-row select option{background:var(--navy);color:var(--white)}
+.f-row textarea{height:88px;resize:vertical}
+.f-submit{
+  width:100%;
+  background:var(--red);
+  color:var(--white);
+  font-family:'Oswald',sans-serif;
+  font-size:15.5px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  padding:14px;
+  border:none;
+  border-radius:var(--r3);
+  margin-top:4px;
+  transition:background .18s;
+  -webkit-appearance:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.f-submit:hover{background:var(--red-b)}
+
+/* =============================================
+   FOOTER
+============================================= */
+footer{
+  background:var(--navy);
+  padding:32px 24px 18px;
+}
+.ft-inner{max-width:1100px;margin:0 auto}
+.ft-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:20px;
+  padding-bottom:20px;
+  border-bottom:1px solid rgba(255,255,255,.09);
+  margin-bottom:14px;
+}
+.ft-brand-hi{
+  font-family:'Tiro Devanagari Hindi',serif;
+  font-size:22px;
+  color:var(--white);
+}
+.ft-brand-en{
+  font-family:'Oswald',sans-serif;
+  font-size:9.5px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--yellow);
+  margin-top:4px;
+}
+.ft-addr{
+  font-family:'Oswald',sans-serif;
+  font-size:12.5px;
+  color:rgba(255,255,255,.45);
+  line-height:1.85;
+  text-align:right;
+}
+.ft-addr a{color:var(--yellow)}
+.ft-copy{
+  text-align:center;
+  font-family:'Oswald',sans-serif;
+  font-size:11.5px;
+  color:rgba(255,255,255,.25);
+  letter-spacing:.4px;
+}
+
+/* =============================================
+   RESPONSIVE — TABLET  ≤ 1024px
+============================================= */
+@media(max-width:1024px){
+  .srv-grid{grid-template-columns:repeat(2,1fr)}
+  .why-grid{grid-template-columns:repeat(2,1fr)}
+  .about-wrap{gap:32px}
+}
+
+/* =============================================
+   RESPONSIVE — MOBILE  ≤ 768px
+============================================= */
+@media(max-width:768px){
+  /* topbar */
+  .tb-hide{display:none}
+
+  /* nav */
+  .nav-links{display:none!important}
+  #nav-tog{display:flex;flex-direction:column}
+
+  /* hero */
+  #hero{padding:52px 20px 48px}
+  .h-btns{flex-direction:column;align-items:center}
+  .h-btns .btn{width:100%;max-width:300px}
+
+  /* contact strip */
+  #cstrip .cs-inner{flex-direction:column;align-items:stretch}
+  .cs-item{border-right:none;border-bottom:1px solid rgba(255,255,255,.1);padding:12px 16px}
+  .cs-item:last-child{border-bottom:none}
+
+  /* sections */
+  .sec{padding:48px 20px}
+  .sec-ak{padding:48px 20px}
+
+  /* about */
+  .about-wrap{grid-template-columns:1fr;gap:28px}
+  .about-mosaic{grid-template-columns:1fr 1fr}
+  .mos-box.tall{grid-row:auto;min-height:130px}
+
+  /* services */
+  .srv-grid{grid-template-columns:1fr}
+
+  /* ak */
+  .ak-wrap{grid-template-columns:1fr;gap:28px}
+
+  /* why — keep 2 col */
+  .why-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+
+  /* contact */
+  .con-wrap{grid-template-columns:1fr;gap:28px}
+  .con-form{padding:22px 18px}
+
+  /* footer */
+  .ft-top{flex-direction:column}
+  .ft-addr{text-align:left}
+}
+
+/* =============================================
+   RESPONSIVE — SMALL  ≤ 480px
+============================================= */
+@media(max-width:480px){
+  #nav .nav-inner{padding:0 14px}
+  .nav-brand .b-hi{font-size:17px}
+  .nav-brand .b-en{font-size:8.5px;letter-spacing:1px}
+
+  #hero{padding:40px 16px 40px}
+  .h-om{font-size:18px}
+
+  .about-mosaic{grid-template-columns:1fr}
+  .mos-box.tall{min-height:160px}
+
+  .srv-grid{grid-template-columns:1fr}
+  .srv-card{padding:20px 18px}
+
+  .why-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .why-card{padding:22px 10px}
+  .why-num{font-size:32px}
+
+  .con-val{font-size:14.5px}
+  .con-form{padding:18px 14px}
+
+  .ft-brand-hi{font-size:19px}
+}
+
+/* =============================================
+   RESPONSIVE — TINY  ≤ 360px
+============================================= */
+@media(max-width:360px){
+  #topbar{font-size:11.5px;padding:6px 12px}
+  .nav-brand .b-hi{font-size:15px}
+  .sec{padding:38px 14px}
+  .sec-ak{padding:38px 14px}
+  .con-form{padding:16px 13px}
+  footer{padding:26px 14px 16px}
+}
+
+/* =============================================
+   REDUCED MOTION
+============================================= */
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ TOPBAR ═══════════ -->
+<div id="topbar">
+  <div class="tb-inner">
+    <div class="tb-item">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span>Dahisar (E), Mumbai – 400068</span>
+    </div>
+    <span class="tb-sep tb-hide">|</span>
+    <div class="tb-item">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      <a href="tel:9892413165">9892413165</a>
+    </div>
+    <span class="tb-sep">|</span>
+    <div class="tb-item">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      <a href="tel:9320413165">9320413165</a>
+    </div>
+    <span class="tb-sep tb-hide">|</span>
+    <div class="tb-item tb-hide">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      <span>Brijesh Mishra</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="b-hi">गुरुकृपा फेब्रिकेशन</div>
+      <div class="b-en">Sliding Windows &amp; Glass Works</div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#ak">A.K. Enterprise</a></li>
+      <li><a href="#contact" class="nl-cta">Contact Us</a></li>
+    </ul>
+    <button id="nav-tog" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- mobile drawer -->
+<div id="mob-menu" role="navigation" aria-label="Mobile navigation">
+  <a href="#about"    onclick="closeMob()">About</a>
+  <a href="#services" onclick="closeMob()">Services</a>
+  <a href="#ak"       onclick="closeMob()">A.K. Enterprise</a>
+  <a href="#contact"  onclick="closeMob()" class="mm-cta">Contact Us</a>
+</div>
+
+<div class="ydiv"></div>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero">
+  <p class="h-om">।।ॐ।।</p>
+  <h1 class="h-title">गुरुकृपा फेब्रिकेशन</h1>
+  <p class="h-sub">All Types of Sliding Window &amp; Glass Works</p>
+  <p class="h-desc">
+    Your trusted specialist for sliding windows and glass works in Dahisar, Mumbai.
+    Precision fitting, clean finishing, and durable materials — for homes and commercial spaces alike.
+  </p>
+  <div class="h-btns">
+    <a href="#contact" class="btn btn-red">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      Get Free Estimate
+    </a>
+    <a href="tel:9892413165" class="btn btn-outline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      Call Now
+    </a>
+  </div>
+</section>
+<div class="ydiv"></div>
+
+<!-- ═══════════ CONTACT STRIP ═══════════ -->
+<div id="cstrip">
+  <div class="cs-inner">
+    <div class="cs-item">
+      <div class="cs-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div class="cs-text">
+        <div class="cs-lbl">Address</div>
+        <div class="cs-val">Ghartanpada No.1, Dahisar (E), Mumbai</div>
+      </div>
+    </div>
+    <div class="cs-item">
+      <div class="cs-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      </div>
+      <div class="cs-text">
+        <div class="cs-lbl">Brijesh Mishra</div>
+        <div class="cs-val"><a href="tel:9892413165">9892413165</a></div>
+      </div>
+    </div>
+    <div class="cs-item">
+      <div class="cs-icon-wrap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </div>
+      <div class="cs-text">
+        <div class="cs-lbl">Alternate</div>
+        <div class="cs-val"><a href="tel:9320413165">9320413165</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section class="sec" id="about">
+  <div class="sec-inner">
+    <div class="about-wrap">
+      <div class="about-text">
+        <p class="sec-eye">About Us</p>
+        <h2 class="sec-title">Mumbai's Trusted <span class="t-red">Glass &amp; Aluminium</span> Experts</h2>
+        <div class="title-bar"></div>
+        <p class="sec-lead">
+          Gurukrupa Fabrication is your trusted specialist for all types of sliding windows and glass works in Dahisar, Mumbai. We design, supply, and install high-quality aluminium sliding windows, glass partitions, glass panels, and custom glazing solutions for residential and commercial spaces.
+        </p>
+        <p class="sec-lead sec-lead">
+          Our work is known for precision fitting, clean finishing, and durable materials that stand up to Mumbai's climate. Whether you need a single window replaced or a full glass facade installed, we handle every project with care and craftsmanship.
+        </p>
+        <ul class="about-bullets">
+          <li><span class="bull-dot"></span>Free site visit and measurement for every project</li>
+          <li><span class="bull-dot"></span>Residential &amp; commercial work accepted</li>
+          <li><span class="bull-dot"></span>Quality materials built for Mumbai's climate</li>
+          <li><span class="bull-dot"></span>Contact Brijesh Mishra for a free estimate</li>
+        </ul>
+      </div>
+      <div class="about-mosaic">
+        <div class="mos-box tall">
+          <div class="mos-inner">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+            <span>Glass Works</span>
+          </div>
+        </div>
+        <div class="mos-box" style="background:linear-gradient(135deg,#0099DD,#006EA8)">
+          <div class="mos-inner">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Residential</span>
+          </div>
+        </div>
+        <div class="mos-box" style="background:linear-gradient(135deg,#007AB8,#004F80)">
+          <div class="mos-inner">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+            <span>Commercial</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="ydiv"></div>
+
+<!-- ═══════════ SERVICES ═══════════ -->
+<section class="sec sec-sky" id="services">
+  <div class="sec-inner">
+    <p class="sec-eye">What We Do</p>
+    <h2 class="sec-title">Our <span style="color:var(--red-b)">Services</span></h2>
+    <div class="title-bar"></div>
+    <div class="srv-grid">
+
+      <div class="srv-card">
+        <div class="srv-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+        </div>
+        <div class="srv-name">Sliding Window Installation</div>
+        <div class="srv-desc">Custom aluminium sliding windows for all room types — built for Mumbai's ventilation needs and built to last.</div>
+      </div>
+
+      <div class="srv-card">
+        <div class="srv-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        </div>
+        <div class="srv-name">Glass Partition Work</div>
+        <div class="srv-desc">Elegant glass partition solutions for offices, homes, and commercial spaces. Clean lines, precise fitting.</div>
+      </div>
+
+      <div class="srv-card">
+        <div class="srv-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 005 5.07M5 5l-.07 7.07M19 19l.07-7.07M4.93 19.07A10 10 0 0019 18.93"/></svg>
+        </div>
+        <div class="srv-name">Aluminium Window Fabrication</div>
+        <div class="srv-desc">Custom fabrication of aluminium frames and profiles to match your architectural specifications.</div>
+      </div>
+
+      <div class="srv-card">
+        <div class="srv-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <div class="srv-name">Glass Panel Installation</div>
+        <div class="srv-desc">Professional installation of glass panels for facades, balconies, and interior design applications.</div>
+      </div>
+
+      <div class="srv-card">
+        <div class="srv-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="srv-name">Custom Glazing</div>
+        <div class="srv-desc">Bespoke glazing solutions tailored for residential and commercial projects — any size, any shape.</div>
+      </div>
+
+      <div class="srv-card">
+        <div class="srv-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+        </div>
+        <div class="srv-name">Window Repair &amp; Replacement</div>
+        <div class="srv-desc">Fast and reliable repair or complete replacement of existing sliding windows and glass panels.</div>
+      </div>
+
+      <div class="srv-card">
+        <div class="srv-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><line x1="9" y1="22" x2="9" y2="12"/><line x1="15" y1="22" x2="15" y2="12"/></svg>
+        </div>
+        <div class="srv-name">Commercial Glass Works</div>
+        <div class="srv-desc">Large-scale glass installations for commercial buildings, showrooms, and office complexes.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+<div class="ydiv"></div>
+
+<!-- ═══════════ AK ENTERPRISE ═══════════ -->
+<section class="sec-ak" id="ak">
+  <div class="ak-wrap">
+    <div class="ak-left">
+      <div class="ak-badge">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Also Operating As
+      </div>
+      <h2 class="ak-title">A.K. ENTERPRISE</h2>
+      <div class="ak-sub">Electrical Works</div>
+      <div class="ak-gstn">GSTN: 27AOPPM6155B1ZT</div>
+      <p class="ak-intro">Specialising in interior and safety solutions for residential &amp; commercial spaces across Mumbai.</p>
+      <ul class="ak-tags">
+        <li>Invisible Grill</li>
+        <li>M.S. Grill</li>
+        <li>Pleated Mosquito Net</li>
+        <li>Bathroom Door</li>
+        <li>ACP Sheet Work</li>
+        <li>Glass Patation</li>
+        <li>Glass Film</li>
+        <li>All Interior Work</li>
+      </ul>
+    </div>
+    <div class="ak-right">
+      <div class="ak-call-label">Call Us Directly</div>
+      <a class="ak-phone" href="tel:9320413165">9320413165</a>
+      <a class="ak-phone" href="tel:9892413165">9892413165</a>
+      <p class="ak-addr">
+        Opp. Nitin Ind., Mishra Compound,<br>
+        Ghartanpada No.1, Dahisar (E),<br>
+        Mumbai – 400068
+      </p>
+      <a href="#contact" class="btn btn-red">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Book Free Site Visit
+      </a>
+    </div>
+  </div>
+</section>
+<div class="ydiv"></div>
+
+<!-- ═══════════ WHY US ═══════════ -->
+<section class="sec">
+  <div class="sec-inner">
+    <p class="sec-eye">Why Choose Us</p>
+    <h2 class="sec-title">Quality Work, <span class="t-red">Every Time</span></h2>
+    <div class="title-bar"></div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-num">100%</div>
+        <div class="why-lbl">Custom Fabrication</div>
+      </div>
+      <div class="why-card">
+        <div class="why-num">Free</div>
+        <div class="why-lbl">Site Visit &amp; Estimate</div>
+      </div>
+      <div class="why-card">
+        <div class="why-num">10+</div>
+        <div class="why-lbl">Years in Mumbai</div>
+      </div>
+      <div class="why-card">
+        <div class="why-num">Both</div>
+        <div class="why-lbl">Resi &amp; Commercial</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CONTACT ═══════════ -->
+<section class="sec sec-contact" id="contact">
+  <div class="sec-inner">
+    <p class="sec-eye">Get In Touch</p>
+    <h2 class="sec-title">Free Site Visit &amp; <span class="t-yellow">Estimate</span></h2>
+    <div class="title-bar"></div>
+    <div class="con-wrap">
+
+      <ul class="con-list">
+        <li class="con-item">
+          <div class="con-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <div class="con-lbl">Contact Person</div>
+            <div class="con-val">Brijesh Mishra</div>
+          </div>
+        </li>
+        <li class="con-item">
+          <div class="con-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          </div>
+          <div>
+            <div class="con-lbl">Phone</div>
+            <div class="con-val">
+              <a href="tel:9892413165">9892413165</a>
+              <span style="color:rgba(255,255,255,.3);font-size:13px"> &nbsp;/&nbsp; </span>
+              <a href="tel:9320413165">9320413165</a>
+            </div>
+          </div>
+        </li>
+        <li class="con-item">
+          <div class="con-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="con-lbl">Address</div>
+            <div class="con-val" style="font-size:14.5px">
+              Opp. Nitin Ind., Mishra Compound,<br>
+              Ghartanpada No.1, Dahisar (E),<br>
+              Mumbai – 400068
+            </div>
+          </div>
+        </li>
+        <li class="con-item">
+          <div class="con-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          </div>
+          <div>
+            <div class="con-lbl">GSTN</div>
+            <div class="con-val" style="font-size:14.5px">27AOPPM6155B1ZT</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="con-form">
+        <div class="form-head">Request a Callback</div>
+        <div class="f-row">
+          <label for="f-name">Your Name</label>
+          <input id="f-name" type="text" placeholder="Enter your name" autocomplete="name"/>
+        </div>
+        <div class="f-row">
+          <label for="f-phone">Phone Number</label>
+          <input id="f-phone" type="tel" placeholder="Enter your phone number" autocomplete="tel"/>
+        </div>
+        <div class="f-row">
+          <label for="f-service">Service Required</label>
+          <select id="f-service">
+            <option value="">— Select a service —</option>
+            <option>Sliding Window Installation</option>
+            <option>Glass Partition Work</option>
+            <option>Aluminium Window Fabrication</option>
+            <option>Glass Panel Installation</option>
+            <option>Custom Glazing</option>
+            <option>Window Repair &amp; Replacement</option>
+            <option>Commercial Glass Works</option>
+            <option>Invisible Grill</option>
+            <option>Pleated Mosquito Net</option>
+            <option>Other / Not Listed</option>
+          </select>
+        </div>
+        <div class="f-row">
+          <label for="f-msg">Message (Optional)</label>
+          <textarea id="f-msg" placeholder="Describe your requirement…"></textarea>
+        </div>
+        <button class="f-submit" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          Request Callback
+        </button>
+      </div>
+
+    </div>
+  </div>
+</section>
+<div class="ydiv"></div>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div class="ft-inner">
+    <div class="ft-top">
+      <div>
+        <div class="ft-brand-hi">गुरुकृपा फेब्रिकेशन</div>
+        <div class="ft-brand-en">Sliding Windows &amp; Glass Works · Mumbai</div>
+      </div>
+      <div class="ft-addr">
+        Opp. Nitin Ind., Mishra Compound, Ghartanpada No.1,<br>
+        Dahisar (E), Mumbai – 400068<br>
+        <a href="tel:9892413165">9892413165</a> &nbsp;/&nbsp; <a href="tel:9320413165">9320413165</a>
+      </div>
+    </div>
+    <div class="ft-copy">© 2025 गुरुकृपा फेब्रिकेशन &amp; A.K. Enterprise · All Rights Reserved · Mumbai</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var tog = document.getElementById('nav-tog');
+  var mob = document.getElementById('mob-menu');
+  tog.addEventListener('click', function(){
+    var open = mob.classList.toggle('is-open');
+    tog.classList.toggle('is-open', open);
+    tog.setAttribute('aria-expanded', open);
+  });
+  window.closeMob = function(){
+    mob.classList.remove('is-open');
+    tog.classList.remove('is-open');
+    tog.setAttribute('aria-expanded','false');
+  };
+  // close on outside click
+  document.addEventListener('click', function(e){
+    if(!tog.contains(e.target) && !mob.contains(e.target)){
+      closeMob();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
